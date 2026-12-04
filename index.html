@@ -545,7 +545,7 @@ const visitStages = [
       return {
         ...item,
         name: typeof override.name === "string" ? override.name : item.name,
-        note: typeof override.note === "string" ? override.note : item.note
+        userNote: typeof override.userNote === "string" ? override.userNote : ""
       };
     }
 
@@ -569,6 +569,7 @@ const visitStages = [
       heading.append(element("div", "task-name", item.name), element("span", "task-kind " + kindClass(item.kind), item.kind));
       details.append(heading);
       if (item.note) details.append(element("div", "task-note", item.note));
+      if (item.userNote) details.append(element("div", "task-note", "补充备注：" + item.userNote));
       const actions = element("div", "task-actions");
       const editButton = element("button", "task-action", "编辑");
       editButton.type = "button";
@@ -601,8 +602,9 @@ const visitStages = [
       const noteInput = element("input");
       noteInput.type = "text";
       noteInput.maxLength = 240;
-      noteInput.value = item.note || "";
-      noteInput.setAttribute("aria-label", "检查项目备注");
+      noteInput.value = customId ? item.note || "" : item.userNote || "";
+      noteInput.placeholder = customId ? "备注" : "补充备注（保留方案原文）";
+      noteInput.setAttribute("aria-label", customId ? "检查项目备注" : "补充备注");
       const formActions = element("div", "edit-form-actions");
       const saveButton = element("button", "button", "保存修改");
       saveButton.type = "submit";
@@ -640,7 +642,7 @@ const visitStages = [
           customItem.name = name;
           customItem.note = note;
         } else {
-          progress.overrides[key] = { name, note };
+          progress.overrides[key] = { name, userNote: note };
         }
         saveProgress();
         renderVisit();
@@ -816,7 +818,7 @@ const visitStages = [
           }))
           .filter(({ item }) => {
             total++;
-            return !query || (item.name + " " + item.kind + " " + item.note + " " + group.title).toLocaleLowerCase().includes(query);
+            return !query || (item.name + " " + item.kind + " " + item.note + " " + item.userNote + " " + group.title).toLocaleLowerCase().includes(query);
           });
         if (!visibleItems.length) return;
         const panel = element("article", "group-card");
@@ -946,6 +948,7 @@ const visitStages = [
               const record = records.get(effective.name) || { name: effective.name, kinds: new Set(), notes: new Set(), occurrences: [] };
               record.kinds.add(effective.kind);
               if (effective.note) record.notes.add(effective.note);
+              if (effective.userNote) record.notes.add("补充备注：" + effective.userNote);
               record.occurrences.push({ stageIndex, visitIndex, stage: stage.name, visit: visit.name });
               records.set(effective.name, record);
             });
