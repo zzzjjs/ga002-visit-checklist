@@ -70,6 +70,13 @@
     .custom-form button { min-height: 40px; }
     .import-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
     .import-help { color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .task-actions { display: flex; flex: 0 0 auto; gap: 6px; }
+    .task-action { min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; color: #53645b; background: #fff; font-size: 11px; cursor: pointer; }
+    .edit-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 11px 0 0 30px; padding: 12px; border: 1px solid #e6ece5; border-radius: 12px; background: #fbfdf9; }
+    .edit-form[hidden] { display: none; }
+    .edit-form input { min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; }
+    .edit-form-actions { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 7px; }
+    .edit-help { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
     .remove-custom { min-height: 30px; padding: 0 9px; border: 1px solid #eadcda; border-radius: 9px; color: #9a5c50; background: #fff; font-size: 11px; cursor: pointer; }
     .task-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .task-name { font-size: 14px; font-weight: 650; }
@@ -86,6 +93,7 @@
       .topline { align-items: flex-start; }
       .toolbar { justify-content: flex-start; }
       .custom-form { grid-template-columns: 1fr; }
+      .edit-form { grid-template-columns: 1fr; margin-left: 0; }
       .import-tools .button { width: 100%; }
       .brand-caption { display: none; }
       .button { min-height: 37px; padding: 0 10px; font-size: 12px; }
@@ -96,7 +104,7 @@
       :root { color-scheme: light; }
       body { background: #fff; }
       .page { width: 100%; padding: 0; }
-      .actions, .section-label, .scroller, .toolbar, .view-tabs, .occurrences { display: none !important; }
+      .actions, .section-label, .scroller, .toolbar, .view-tabs, .occurrences, .custom-form, .import-tools, .task-actions, .edit-form { display: none !important; }
       .notice, .visit-card, .group-card { box-shadow: none; break-inside: avoid; }
       .group-card { margin-top: 8px; }
       .task, .task-note { break-inside: avoid; }
@@ -115,7 +123,7 @@
     <section class="hero">
       <div class="eyebrow">STUDY VISIT CHECKLIST</div>
       <h1>访视检查清单</h1>
-      <div class="subtitle">选择阶段和访视，查看对应检查与采样安排</div>
+      <div class="subtitle">选择阶段和访视查看检查；每项可勾选、修改名称和备注，也可添加项目</div>
     </section>
 
     <aside class="notice">
@@ -481,7 +489,7 @@ const visitStages = [
     let selectedVisitIndex = 0;
     let viewMode = "visit";
     let storageAvailable = true;
-    let progress = { completed: {}, custom: {} };
+    let progress = { completed: {}, custom: {}, overrides: {} };
 
     try {
       const saved = localStorage.getItem(storageKey);
@@ -493,6 +501,9 @@ const visitStages = [
           throw new Error("Saved checklist data is invalid.");
         }
         progress = parsed;
+        if (!progress.overrides || typeof progress.overrides !== "object" || Array.isArray(progress.overrides)) {
+          progress.overrides = {};
+        }
       }
     } catch (error) {
       storageAvailable = false;
@@ -528,6 +539,16 @@ const visitStages = [
       return "已完成 " + done + " / " + total + " 项 · " + storageNote;
     }
 
+    function effectiveTask(item, key) {
+      const override = progress.overrides[key];
+      if (!override || typeof override !== "object") return item;
+      return {
+        ...item,
+        name: typeof override.name === "string" ? override.name : item.name,
+        note: typeof override.note === "string" ? override.note : item.note
+      };
+    }
+
     function makeTaskRow(item, key, customId) {
       const row = element("div", "task" + (progress.completed[key] ? " task-complete" : ""));
       const layout = element("div", "task-row");
@@ -548,7 +569,11 @@ const visitStages = [
       heading.append(element("div", "task-name", item.name), element("span", "task-kind " + kindClass(item.kind), item.kind));
       details.append(heading);
       if (item.note) details.append(element("div", "task-note", item.note));
-      layout.append(checkbox, details);
+      const actions = element("div", "task-actions");
+      const editButton = element("button", "task-action", "编辑");
+      editButton.type = "button";
+      editButton.setAttribute("aria-label", "编辑检查项目：" + item.name);
+      actions.append(editButton);
 
       if (customId) {
         const remove = element("button", "remove-custom", "删除");
@@ -558,12 +583,76 @@ const visitStages = [
           const visit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
           progress.custom[visit.id] = (progress.custom[visit.id] || []).filter((entry) => entry.id !== customId);
           delete progress.completed[key];
+          delete progress.overrides[key];
           saveProgress();
           renderVisit();
         });
-        layout.append(remove);
+        actions.append(remove);
       }
-      row.append(layout);
+
+      const editForm = element("form", "edit-form");
+      editForm.hidden = true;
+      const nameInput = element("input");
+      nameInput.type = "text";
+      nameInput.maxLength = 80;
+      nameInput.required = true;
+      nameInput.value = item.name;
+      nameInput.setAttribute("aria-label", "检查项目名称");
+      const noteInput = element("input");
+      noteInput.type = "text";
+      noteInput.maxLength = 240;
+      noteInput.value = item.note || "";
+      noteInput.setAttribute("aria-label", "检查项目备注");
+      const formActions = element("div", "edit-form-actions");
+      const saveButton = element("button", "button", "保存修改");
+      saveButton.type = "submit";
+      const cancelButton = element("button", "task-action", "取消");
+      cancelButton.type = "button";
+      cancelButton.addEventListener("click", () => {
+        editForm.hidden = true;
+        editButton.hidden = false;
+      });
+      formActions.append(saveButton, cancelButton);
+      if (!customId && progress.overrides[key]) {
+        const restoreButton = element("button", "task-action", "恢复方案原文");
+        restoreButton.type = "button";
+        restoreButton.addEventListener("click", () => {
+          delete progress.overrides[key];
+          saveProgress();
+          renderVisit();
+        });
+        formActions.append(restoreButton);
+      }
+      editForm.append(nameInput, noteInput, formActions,
+        element("div", "edit-help", "修改仅应用于当前访视，保存在此浏览器本机。"));
+      editForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) {
+          nameInput.focus();
+          return;
+        }
+        const note = noteInput.value.trim();
+        if (customId) {
+          const visit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
+          const customItem = (progress.custom[visit.id] || []).find((entry) => entry.id === customId);
+          if (!customItem) return;
+          customItem.name = name;
+          customItem.note = note;
+        } else {
+          progress.overrides[key] = { name, note };
+        }
+        saveProgress();
+        renderVisit();
+      });
+      editButton.addEventListener("click", () => {
+        editButton.hidden = true;
+        editForm.hidden = false;
+        nameInput.focus();
+      });
+
+      layout.append(checkbox, details, actions);
+      row.append(layout, editForm);
       return row;
     }
 
@@ -721,6 +810,10 @@ const visitStages = [
       let shown = 0;
       visit.groups.forEach((group, groupIndex) => {
         const visibleItems = group.items.map((item, itemIndex) => ({ item, itemIndex }))
+          .map(({ item, itemIndex }) => ({
+            item: effectiveTask(item, visit.id + "|p|" + groupIndex + "|" + itemIndex),
+            itemIndex
+          }))
           .filter(({ item }) => {
             total++;
             return !query || (item.name + " " + item.kind + " " + item.note + " " + group.title).toLocaleLowerCase().includes(query);
@@ -849,11 +942,12 @@ const visitStages = [
         stage.visits.forEach((visit, visitIndex) => {
           visit.groups.forEach((group, groupIndex) => {
             group.items.forEach((item, itemIndex) => {
-              const record = records.get(item.name) || { name: item.name, kinds: new Set(), notes: new Set(), occurrences: [] };
-              record.kinds.add(item.kind);
-              if (item.note) record.notes.add(item.note);
+              const effective = effectiveTask(item, visit.id + "|p|" + groupIndex + "|" + itemIndex);
+              const record = records.get(effective.name) || { name: effective.name, kinds: new Set(), notes: new Set(), occurrences: [] };
+              record.kinds.add(effective.kind);
+              if (effective.note) record.notes.add(effective.note);
               record.occurrences.push({ stageIndex, visitIndex, stage: stage.name, visit: visit.name });
-              records.set(item.name, record);
+              records.set(effective.name, record);
             });
           });
           (progress.custom[visit.id] || []).forEach((item) => {
