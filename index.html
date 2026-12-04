@@ -43,6 +43,11 @@
     .choice { min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; color: #53645b; background: #fff; white-space: nowrap; cursor: pointer; }
     .choice.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
     .visit-choice.active { border-color: #d3e6d9; color: #286044; background: #e8f3eb; }
+    .visit-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 12px; }
+    .new-visit-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 8px; margin: 6px 0 14px; padding: 12px; border: 1px dashed #cfdccf; border-radius: 14px; background: #fbfdf9; }
+    .new-visit-form[hidden] { display: none; }
+    .new-visit-form input { min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; }
+    .new-visit-form button { min-height: 40px; }
     .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0 14px; }
     .search { width: min(360px, 100%); height: 42px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: #fff; }
     .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
@@ -93,6 +98,7 @@
       .topline { align-items: flex-start; }
       .toolbar { justify-content: flex-start; }
       .custom-form { grid-template-columns: 1fr; }
+      .new-visit-form { grid-template-columns: 1fr; }
       .edit-form { grid-template-columns: 1fr; margin-left: 0; }
       .import-tools .button { width: 100%; }
       .brand-caption { display: none; }
@@ -104,7 +110,7 @@
       :root { color-scheme: light; }
       body { background: #fff; }
       .page { width: 100%; padding: 0; }
-      .actions, .section-label, .scroller, .toolbar, .view-tabs, .occurrences, .custom-form, .import-tools, .task-actions, .edit-form { display: none !important; }
+      .actions, .section-label, .scroller, .toolbar, .view-tabs, .occurrences, .visit-tools, .new-visit-form, .custom-form, .import-tools, .task-actions, .edit-form { display: none !important; }
       .notice, .visit-card, .group-card { box-shadow: none; break-inside: avoid; }
       .group-card { margin-top: 8px; }
       .task, .task-note { break-inside: avoid; }
@@ -147,6 +153,16 @@
       <nav class="scroller" aria-label="访视阶段"><div class="button-row" id="stageNav"></div></nav>
       <div class="section-label">访视</div>
       <nav class="scroller" aria-label="访视时间点"><div class="button-row" id="visitNav"></div></nav>
+      <div class="visit-tools">
+        <button class="button" id="addVisitToggle" type="button">新增访视</button>
+        <div class="import-help">新增访视属于自定义项目，不属于方案规定访视。</div>
+      </div>
+      <form class="new-visit-form" id="newVisitForm" hidden>
+        <input name="name" type="text" maxlength="80" required placeholder="访视名称（必填）" aria-label="新增访视名称">
+        <input name="timing" type="text" maxlength="80" placeholder="时间点（可选，如 D30）" aria-label="新增访视时间点">
+        <input name="note" type="text" maxlength="240" placeholder="备注（可选）" aria-label="新增访视备注">
+        <button class="button" type="submit">保存访视</button>
+      </form>
     </div>
 
     <section id="content" aria-live="polite"></section>
@@ -484,12 +500,14 @@ const visitStages = [
     const byVisitTab = document.getElementById("byVisitTab");
     const overviewTab = document.getElementById("overviewTab");
     const resetProgress = document.getElementById("resetProgress");
+    const addVisitToggle = document.getElementById("addVisitToggle");
+    const newVisitForm = document.getElementById("newVisitForm");
     const storageKey = "ga002-visit-checklist-v2";
     let selectedStageIndex = 0;
     let selectedVisitIndex = 0;
     let viewMode = "visit";
     let storageAvailable = true;
-    let progress = { completed: {}, custom: {}, overrides: {} };
+    let progress = { completed: {}, custom: {}, overrides: {}, customVisits: {} };
 
     try {
       const saved = localStorage.getItem(storageKey);
@@ -504,10 +522,29 @@ const visitStages = [
         if (!progress.overrides || typeof progress.overrides !== "object" || Array.isArray(progress.overrides)) {
           progress.overrides = {};
         }
+        if (!progress.customVisits || typeof progress.customVisits !== "object" || Array.isArray(progress.customVisits)) {
+          progress.customVisits = {};
+        }
       }
     } catch (error) {
       storageAvailable = false;
     }
+
+    visitStages.forEach((stage) => {
+      const savedVisits = progress.customVisits[stage.id];
+      if (!Array.isArray(savedVisits)) return;
+      savedVisits.forEach((savedVisit) => {
+        if (!savedVisit || typeof savedVisit.id !== "string" || !savedVisit.id.startsWith("custom-visit-")
+          || typeof savedVisit.name !== "string" || !savedVisit.name.trim()) return;
+        stage.visits.push({
+          id: savedVisit.id,
+          name: savedVisit.name,
+          timing: typeof savedVisit.timing === "string" && savedVisit.timing.trim() ? savedVisit.timing : "自定义时间点",
+          note: typeof savedVisit.note === "string" ? savedVisit.note : "",
+          groups: []
+        });
+      });
+    });
 
     function element(tag, className, text) {
       const node = document.createElement(tag);
@@ -681,6 +718,7 @@ const visitStages = [
         button.addEventListener("click", () => {
           selectedStageIndex = index;
           selectedVisitIndex = 0;
+          newVisitForm.hidden = true;
           search.value = "";
           render();
         });
@@ -692,11 +730,15 @@ const visitStages = [
       const stage = visitStages[selectedStageIndex];
       visitNav.replaceChildren();
       stage.visits.forEach((visit, index) => {
-        const button = element("button", "choice visit-choice" + (index === selectedVisitIndex ? " active" : ""), visit.name);
+        const custom = visit.id.startsWith("custom-visit-");
+        const button = element("button", "choice visit-choice" + (index === selectedVisitIndex ? " active" : ""),
+          (custom ? "自定义： " : "") + visit.name);
         button.type = "button";
+        if (custom) button.title = "自定义访视（非方案规定项目）";
         button.setAttribute("aria-pressed", String(index === selectedVisitIndex));
         button.addEventListener("click", () => {
           selectedVisitIndex = index;
+          newVisitForm.hidden = true;
           search.value = "";
           render();
         });
@@ -806,7 +848,29 @@ const visitStages = [
       const head = element("div", "visit-head");
       const identity = element("div");
       identity.append(element("div", "visit-name", visit.name), element("div", "visit-timing", visit.timing));
-      head.append(identity, element("span", "badge", visit.groups.length + " 个项目组"));
+      head.append(identity, element("span", "badge", visit.id.startsWith("custom-visit-") ? "自定义访视" : visit.groups.length + " 个项目组"));
+      if (visit.id.startsWith("custom-visit-")) {
+        const deleteVisit = element("button", "remove-custom", "删除访视");
+        deleteVisit.type = "button";
+        deleteVisit.addEventListener("click", () => {
+          if (!window.confirm("删除此自定义访视及其检查项目和完成状态？")) return;
+          const stage = visitStages[selectedStageIndex];
+          progress.customVisits[stage.id] = (progress.customVisits[stage.id] || [])
+            .filter((entry) => entry.id !== visit.id);
+          delete progress.custom[visit.id];
+          Object.keys(progress.completed).forEach((key) => {
+            if (key.startsWith(visit.id + "|")) delete progress.completed[key];
+          });
+          Object.keys(progress.overrides).forEach((key) => {
+            if (key.startsWith(visit.id + "|")) delete progress.overrides[key];
+          });
+          stage.visits.splice(selectedVisitIndex, 1);
+          selectedVisitIndex = Math.min(selectedVisitIndex, stage.visits.length - 1);
+          saveProgress();
+          render();
+        });
+        head.append(deleteVisit);
+      }
       card.append(head);
       if (visit.note) card.append(element("div", "visit-note", visit.note));
       content.replaceChildren(card);
@@ -852,7 +916,14 @@ const visitStages = [
         content.append(panel);
       }
 
-      if (!shown) content.append(element("div", "empty", "没有找到匹配的检查项目。"));
+      if (!shown) {
+        content.append(element("div", "empty", query
+          ? "没有找到匹配的检查项目。"
+          : visit.id.startsWith("custom-visit-")
+            ? "此自定义访视尚无检查项目，可在下方添加或导入。"
+            : "本访视暂无检查项目。"
+        ));
+      }
       let done = 0;
       visit.groups.forEach((group, groupIndex) => group.items.forEach((item, itemIndex) => {
         if (progress.completed[visit.id + "|p|" + groupIndex + "|" + itemIndex]) done++;
@@ -1017,6 +1088,34 @@ const visitStages = [
     }
 
     search.addEventListener("input", () => viewMode === "visit" ? renderVisit() : renderOverview());
+    addVisitToggle.addEventListener("click", () => {
+      newVisitForm.hidden = !newVisitForm.hidden;
+      if (!newVisitForm.hidden) newVisitForm.elements.namedItem("name").focus();
+    });
+    newVisitForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = newVisitForm.elements.namedItem("name").value.trim();
+      if (!name) return;
+      const timing = newVisitForm.elements.namedItem("timing").value.trim();
+      const note = newVisitForm.elements.namedItem("note").value.trim();
+      const stage = visitStages[selectedStageIndex];
+      const customVisit = {
+        id: "custom-visit-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+        name,
+        timing: timing || "自定义时间点",
+        note,
+        groups: []
+      };
+      const savedVisits = progress.customVisits[stage.id] || [];
+      savedVisits.push({ id: customVisit.id, name, timing: customVisit.timing, note });
+      progress.customVisits[stage.id] = savedVisits;
+      stage.visits.push(customVisit);
+      selectedVisitIndex = stage.visits.length - 1;
+      newVisitForm.reset();
+      newVisitForm.hidden = true;
+      saveProgress();
+      render();
+    });
     byVisitTab.addEventListener("click", () => { viewMode = "visit"; render(); });
     overviewTab.addEventListener("click", () => { viewMode = "overview"; render(); });
     resetProgress.addEventListener("click", () => {
