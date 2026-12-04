@@ -545,7 +545,11 @@ const visitStages = [
       return {
         ...item,
         name: typeof override.name === "string" ? override.name : item.name,
-        userNote: typeof override.userNote === "string" ? override.userNote : ""
+        note: typeof override.note === "string"
+          ? override.note
+          : typeof override.userNote === "string" && override.userNote
+            ? [item.note, override.userNote].filter(Boolean).join("；")
+            : item.note
       };
     }
 
@@ -569,7 +573,6 @@ const visitStages = [
       heading.append(element("div", "task-name", item.name), element("span", "task-kind " + kindClass(item.kind), item.kind));
       details.append(heading);
       if (item.note) details.append(element("div", "task-note", item.note));
-      if (item.userNote) details.append(element("div", "task-note", "补充备注：" + item.userNote));
       const actions = element("div", "task-actions");
       const editButton = element("button", "task-action", "编辑");
       editButton.type = "button";
@@ -601,10 +604,10 @@ const visitStages = [
       nameInput.setAttribute("aria-label", "检查项目名称");
       const noteInput = element("input");
       noteInput.type = "text";
-      noteInput.maxLength = 240;
-      noteInput.value = customId ? item.note || "" : item.userNote || "";
-      noteInput.placeholder = customId ? "备注" : "补充备注（保留方案原文）";
-      noteInput.setAttribute("aria-label", customId ? "检查项目备注" : "补充备注");
+      noteInput.maxLength = 1000;
+      noteInput.value = item.note || "";
+      noteInput.placeholder = "备注";
+      noteInput.setAttribute("aria-label", "检查项目备注");
       const formActions = element("div", "edit-form-actions");
       const saveButton = element("button", "button", "保存修改");
       saveButton.type = "submit";
@@ -626,7 +629,7 @@ const visitStages = [
         formActions.append(restoreButton);
       }
       editForm.append(nameInput, noteInput, formActions,
-        element("div", "edit-help", "修改仅应用于当前访视，保存在此浏览器本机。"));
+        element("div", "edit-help", "名称和备注仅修改当前访视，并保存在此浏览器本机；可恢复方案原文。"));
       editForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const name = nameInput.value.trim();
@@ -642,7 +645,7 @@ const visitStages = [
           customItem.name = name;
           customItem.note = note;
         } else {
-          progress.overrides[key] = { name, userNote: note };
+          progress.overrides[key] = { name, note };
         }
         saveProgress();
         renderVisit();
@@ -818,7 +821,7 @@ const visitStages = [
           }))
           .filter(({ item }) => {
             total++;
-            return !query || (item.name + " " + item.kind + " " + item.note + " " + item.userNote + " " + group.title).toLocaleLowerCase().includes(query);
+            return !query || (item.name + " " + item.kind + " " + item.note + " " + group.title).toLocaleLowerCase().includes(query);
           });
         if (!visibleItems.length) return;
         const panel = element("article", "group-card");
@@ -948,7 +951,6 @@ const visitStages = [
               const record = records.get(effective.name) || { name: effective.name, kinds: new Set(), notes: new Set(), occurrences: [] };
               record.kinds.add(effective.kind);
               if (effective.note) record.notes.add(effective.note);
-              if (effective.userNote) record.notes.add("补充备注：" + effective.userNote);
               record.occurrences.push({ stageIndex, visitIndex, stage: stage.name, visit: visit.name });
               records.set(effective.name, record);
             });
