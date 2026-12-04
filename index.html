@@ -1,0 +1,938 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>GA002 访视检查清单</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20342b;
+      --muted: #718078;
+      --green: #397455;
+      --line: #e3e9e2;
+      --surface: #fff;
+      --canvas: #f5f7f2;
+      --shadow: 0 12px 35px #223a2a0a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; margin: 0; color: var(--ink); background: var(--canvas); }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #9bbda6; outline-offset: 2px; }
+    .page { width: min(1050px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 54px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: #466555; font-size: 13px; font-weight: 800; letter-spacing: .03em; }
+    .brand-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px; background: #e4efe5; font-size: 20px; }
+    .actions { display: flex; gap: 8px; }
+    .button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; color: #40574a; background: #fff; cursor: pointer; }
+    .button:hover { background: #f7faf6; }
+    .hero { margin-bottom: 20px; }
+    .eyebrow { color: #5b806e; font-size: 12px; font-weight: 800; letter-spacing: .1em; }
+    h1 { margin: 8px 0 5px; font-size: clamp(29px, 5vw, 40px); letter-spacing: -.045em; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+    .notice { display: flex; gap: 12px; margin: 20px 0; padding: 15px 17px; border: 1px solid #eadbb4; border-radius: 16px; background: #fffaf0; color: #725d36; font-size: 12px; line-height: 1.7; }
+    .notice-icon { display: grid; width: 22px; height: 22px; flex: 0 0 22px; place-items: center; border-radius: 50%; color: #fff; background: #b8893f; font-weight: 800; }
+    .view-tabs { display: flex; gap: 8px; margin: 22px 0 7px; }
+    .view-tab { min-height: 39px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; color: #53645b; background: #fff; cursor: pointer; }
+    .view-tab.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
+    .section-label { margin: 18px 0 10px; color: #66776e; font-size: 12px; font-weight: 800; }
+    .scroller { overflow-x: auto; scrollbar-width: thin; }
+    .button-row { display: flex; width: max-content; min-width: 100%; gap: 8px; padding: 1px 1px 8px; }
+    .choice { min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; color: #53645b; background: #fff; white-space: nowrap; cursor: pointer; }
+    .choice.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
+    .visit-choice.active { border-color: #d3e6d9; color: #286044; background: #e8f3eb; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0 14px; }
+    .search { width: min(360px, 100%); height: 42px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: #fff; }
+    .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .visit-card, .group-card { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+    .visit-card { margin-bottom: 14px; padding: 20px; }
+    .visit-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .visit-name { font-size: 23px; font-weight: 800; }
+    .visit-timing { margin-top: 7px; color: var(--green); font-size: 13px; font-weight: 700; }
+    .visit-note { margin-top: 13px; padding-top: 12px; border-top: 1px solid #edf0ea; color: #68766d; font-size: 13px; line-height: 1.7; }
+    .badge { flex: 0 0 auto; padding: 6px 10px; border-radius: 16px; color: #688271; background: #eff5ef; font-size: 11px; }
+    .group-card { margin-top: 13px; padding: 17px 19px 5px; }
+    .overview-item { margin-top: 11px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+    .occurrences { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+    .occurrence { min-height: 30px; padding: 0 10px; border: 1px solid #e3ebe3; border-radius: 10px; color: #426650; background: #f7faf6; font-size: 11px; cursor: pointer; }
+    .occurrence:hover { border-color: #9cbea5; background: #edf5ee; }
+    .group-title { margin-bottom: 8px; color: #4a6656; font-size: 14px; font-weight: 800; }
+    .task { padding: 13px 0; border-top: 1px solid #f0f2ed; }
+    .task-row { display: flex; align-items: flex-start; gap: 12px; }
+    .task-check { width: 18px; height: 18px; flex: 0 0 18px; margin: 1px 0 0; accent-color: var(--green); cursor: pointer; }
+    .task-details { min-width: 0; flex: 1; }
+    .task-complete .task-name { color: #78847c; text-decoration: line-through; }
+    .progress { color: #688271; background: #eff5ef; }
+    .custom-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 9px; margin-top: 14px; padding: 14px; border: 1px dashed #cfdccf; border-radius: 15px; background: #fbfdf9; }
+    .custom-form input { min-width: 0; height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: #fff; }
+    .custom-form button { min-height: 40px; }
+    .import-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+    .import-help { color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .remove-custom { min-height: 30px; padding: 0 9px; border: 1px solid #eadcda; border-radius: 9px; color: #9a5c50; background: #fff; font-size: 11px; cursor: pointer; }
+    .task-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .task-name { font-size: 14px; font-weight: 650; }
+    .task-kind { padding: 3px 8px; border-radius: 12px; color: #627568; background: #f0f3ef; font-size: 10px; }
+    .kind-conditional, .kind-researcher, .kind-followup { color: #82652f; background: #fbf3df; }
+    .kind-ongoing { color: #426c85; background: #eaf3f8; }
+    .kind-custom { color: #67529a; background: #f0ecfa; }
+    .task-note { margin-top: 6px; color: #79857e; font-size: 12px; line-height: 1.7; }
+    .empty { padding: 26px; border: 1px dashed #dce5dc; border-radius: 16px; color: var(--muted); background: #fff; text-align: center; }
+    .footer { margin-top: 25px; color: #87928b; font-size: 11px; line-height: 1.8; }
+    .footer-warning { margin-top: 7px; color: #9a7441; }
+    @media (max-width: 560px) {
+      .page { width: calc(100% - 24px); padding-top: 17px; }
+      .topline { align-items: flex-start; }
+      .toolbar { justify-content: flex-start; }
+      .custom-form { grid-template-columns: 1fr; }
+      .import-tools .button { width: 100%; }
+      .brand-caption { display: none; }
+      .button { min-height: 37px; padding: 0 10px; font-size: 12px; }
+      .visit-card { padding: 16px; }
+      .visit-name { font-size: 20px; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body { background: #fff; }
+      .page { width: 100%; padding: 0; }
+      .actions, .section-label, .scroller, .toolbar, .view-tabs, .occurrences { display: none !important; }
+      .notice, .visit-card, .group-card { box-shadow: none; break-inside: avoid; }
+      .group-card { margin-top: 8px; }
+      .task, .task-note { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topline">
+      <div class="brand"><div class="brand-icon" aria-hidden="true">✚</div><div><div>GA002 · I/II期临床试验</div><div class="brand-caption">访视检查清单</div></div></div>
+      <div class="actions">
+        <button class="button" id="printButton" type="button">打印 / 导出 PDF</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">STUDY VISIT CHECKLIST</div>
+      <h1>访视检查清单</h1>
+      <div class="subtitle">选择阶段和访视，查看对应检查与采样安排</div>
+    </section>
+
+    <aside class="notice">
+      <div class="notice-icon" aria-hidden="true">!</div>
+      <div><strong>研究团队工作提示</strong><br>根据提供的方案及附录整理，仅供访视提示，不替代现行批准方案、研究者判断或原始记录。按访视页面可点击勾选，进度只保存在当前浏览器本机；不录入患者身份信息，不作为源数据或医疗记录。</div>
+    </aside>
+
+    <div class="view-tabs" role="tablist" aria-label="检查查看方式">
+      <button class="view-tab active" id="byVisitTab" type="button" role="tab" aria-selected="true">按阶段/访视</button>
+      <button class="view-tab" id="overviewTab" type="button" role="tab" aria-selected="false">全部检查总览</button>
+    </div>
+
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="搜索当前访视或全部检查项目" aria-label="搜索检查项目">
+      <div class="count" id="count" aria-live="polite"></div>
+      <button class="button" id="resetProgress" type="button">清除本访视勾选</button>
+    </div>
+
+    <div id="visitControls">
+      <div class="section-label">阶段</div>
+      <nav class="scroller" aria-label="访视阶段"><div class="button-row" id="stageNav"></div></nav>
+      <div class="section-label">访视</div>
+      <nav class="scroller" aria-label="访视时间点"><div class="button-row" id="visitNav"></div></nav>
+    </div>
+
+    <section id="content" aria-live="polite"></section>
+
+    <footer class="footer">
+      <div>来源：方案 SoA（第23–27页）、研究程序（第53–56页）、安全性/疗效评估及附录1（第57–60、80页）</div>
+      <div>已纳入长期安全随访持续时间及年度PK采样要求（方案第13、21页）。</div>
+      <div>SoA页眉标识 GA002-202509；文档其他页亦出现 GA002-202502。页眉版本 V1.0 · 2026-10-16。</div>
+      <div class="footer-warning">方案标识存在不一致，正式使用前须确认现行批准版本；方案或研究中心操作手册更新后请同步更新清单。</div>
+    </footer>
+  </main>
+
+  <script>
+const task = (name, kind, note) => ({ name, kind: kind || "常规", note: note || "" });
+const group = (title, items) => ({ title, items });
+const visit = (id, name, timing, note, groups) => ({ id, name, timing, note, groups });
+
+const diary = task("癫痫日记", "持续记录", "自签署知情同意书后连续填写，每天记录；覆盖筛选、基线、治疗准备、安全性观察、滴定及W1–W12。筛选期至少记录28天。");
+const ongoing = group("全程记录", [
+  task("不良事件记录", "持续记录", "按方案持续收集并记录。"),
+  task("合并用药及伴随非药物治疗", "持续记录", "按方案记录。"),
+  diary
+]);
+const clozapineUse = task("氯氮平给药及依从性核对", "用药记录", "滴定期和有效性观察期按研究者处方及现行方案执行；本清单不提供个体剂量指示。");
+const cbc = task("血常规", "常规", "白细胞（WBC）、中性粒细胞计数（ANC）、淋巴细胞计数及百分比（#LYMPH、%LYMPH）、中性粒细胞百分比（%NEUT）、单核细胞计数（#MONO）、嗜酸性粒细胞计数（AEC）、嗜碱性粒细胞计数（#BASO）、红细胞（RBC）、血红蛋白（HGB）、血小板（#PLT）。");
+const chemistry = task("血生化", "常规", "总/直接胆红素（TBIL、DBIL）、总胆固醇（TC）、甘油三酯（TG）、HDL-C、LDL-C、ALP、GGT、ALT、AST、LDH、CK、尿素（UREA）、肌酐（CREA）、葡萄糖（GLU）、钾钠氯钙磷镁（K、Na、Cl、Ca、P、Mg）、尿酸（UA）、总蛋白（TP）、白蛋白（ALB）。");
+const urinalysis = task("尿常规", "常规", "尿胆素原（UBG）、尿胆红素（BIL）、酮体（KET）、隐血（BLD）、尿蛋白（PRO）、亚硝酸盐（NIT）、白细胞（WBC）、尿葡萄糖（GLU）、尿比重（SG）、酸碱度（pH）、红细胞（RBC）。");
+const coagulation = task("凝血功能", "常规", "凝血酶原时间（PT）、活化部分凝血活酶时间（APTT）、凝血酶时间（TT）、纤维蛋白原（Fbg）、国际标准化比值（INR）、D-二聚体。");
+const titrationLabs = task("血常规、血生化", "条件适用", "检查内容见下方血常规、血生化项目；每次氯氮平递增剂量前1天内检查，具体递增安排由研究者决定。");
+const pk = task("PK样本采集及载体基因组检测", "条件适用", "按访视采集血样、尿样、唾液、鼻腔分泌物，分析载体基因组水平及生物分布/脱落；若连续2次低于检测下限，后续可不再采集。附录1另列粪便载体基因组检测，具体采集时间按生物样本操作手册/研究者确认。");
+const eeg = task("脑电图（EEG）", "常规", "每次4小时；研究者可根据情况评估增加检查次数或时长。");
+const eegConditional = task("脑电图（EEG）", "条件适用", "滴定或有效性观察期相应访视项目按方案适用性执行；每次4小时。");
+const mri = task("头部MRI", "常规", "D2、基线期及有效性观察期按方案检查；基线期和有效性观察期MRI至少包含MPR序列。");
+const clozapineLevel = task("氯氮平血药浓度", "常规", "在氯氮平给药前10分钟内采集。");
+const seizureDrugLevel = task("合并抗癫痫药物血药浓度", "常规", "按方案访视采集；研究者可根据实际情况评估增加采集。");
+const cognitionScores = group("量表评估", [
+  task("LSSS评分"),
+  task("mRS评分"),
+  task("MoCA评分"),
+  task("MMSE评分"),
+  task("QOLIE-31评分")
+]);
+const vitals = task("生命体征", "常规", "血压、脉搏、呼吸、体温；测量前静息至少5分钟。血压坐位测2次取平均；差值≥5 mmHg时加测第3次，测量间隔≥1分钟，取3次均值。");
+const bodyMeasures = task("身高、体重及BMI", "常规", "氯氮平开始后体重每4周测量；访视时间点按SoA执行。");
+const physical = task("体格检查", "常规", "包括皮肤黏膜、淋巴结、头颈部、胸腹部、肌肉骨骼等；神经系统检查包括意识/认知、言语、四肢及躯体活动与感觉、肌力和肌张力。");
+const ecg = task("12导联心电图", "常规", "包括心率、PR间期、QRS时限、QT间期、QTcF；静息仰卧至少5分钟，20分钟内检查2次取平均值。");
+
+const visitStages = [
+  {
+    id: "screening",
+    name: "筛选与基线",
+    visits: [
+      visit("screening", "筛选访视", "D1前，最长3个月", "入组筛选及基线观察开始。", [
+        group("筛选与基础信息", [
+          task("知情同意"),
+          task("入选/排除标准评估"),
+          task("用药史、病史、家族史"),
+          task("吸烟史、饮酒史、过敏史"),
+          task("人口学信息", "常规", "包括出生日期、年龄、性别、民族、教育年限等。"),
+          bodyMeasures,
+          physical,
+          vitals,
+        ]),
+        group("实验室及心肺检查", [
+          cbc,
+          chemistry,
+          urinalysis,
+          coagulation,
+          task("传染病筛查", "常规", "乙肝表面抗原/抗体、e抗原/抗体、核心抗体（HBsAg、HBsAb、HBeAg、HBeAb、HBcAb）、HCV抗体及HCV RNA、梅毒螺旋体抗体（TP-Ab）、HIV抗原/抗体联合检测。筛选时HBsAg和/或HBcAb阳性需增加HBV DNA。"),
+          task("血妊娠检查", "条件适用", "血清hCG；限育龄女性及绝经≤2年的女性。"),
+          ecg
+        ]),
+        group("持续记录与基线评估", [
+          task("癫痫日记", "持续记录", "自签署知情同意书后每天连续记录；筛选期至少28天。")
+        ]),
+        group("其他检查", [
+          task("血液AAV抗体及特异性T细胞", "常规", "检测AAV9抗体滴度和特异性T细胞免疫反应。")
+        ])
+      ]),
+      visit("baseline", "基线期", "Db前28天", "若基线期距离筛选访视少于7天，可免除同一项目的重复检查（癫痫日记除外）。", [
+        group("体格与生命体征", [bodyMeasures, physical, vitals]),
+        group("实验室及心电图", [
+          cbc,
+          chemistry,
+          urinalysis,
+          coagulation,
+          task("血妊娠检查", "条件适用", "血清hCG；限育龄女性及绝经≤2年的女性；按方案适用。"),
+          ecg
+        ]),
+        group("癫痫记录", [
+          task("癫痫日记", "持续记录", "连续记录不中断；研究者依据筛选期日记评估基线。")
+        ]),
+        cognitionScores,
+        group("其他基线评估", [
+          eeg,
+          task("合并抗癫痫药物血药浓度")
+        ]),
+        group("影像检查", [
+          task("胸部正位X片", "常规", "可接受基线期前1个月内本中心检查结果。"),
+          task("头部MRI", "常规", "至少包含MPR序列；可接受基线期前1个月内本中心检查结果。"),
+          task("脑磁图（MEG）", "常规"),
+          task("18F-FDG-PET", "常规", "可接受基线期前3个月内本中心检查结果。")
+        ])
+      ]),
+      visit("preparation", "治疗准备期 Db", "D1前最长7天（如适用）", "术前检测项目由研究者基于临床常规和参与者具体情况决定，不代表每位参与者均需重复完成。如筛选/基线检查距离本次访视≤14天，可按方案考虑作为术前检测结果。", [
+        group("研究者评估的术前项目", [
+          task("身高、体重及BMI", "研究者决定"),
+          task("体格检查", "研究者决定"),
+          task("生命体征", "研究者决定"),
+          task("血常规、血生化", "研究者决定", "检查内容见各自项目说明。"),
+          task("尿常规、凝血功能", "研究者决定", "检查内容见各自项目说明。"),
+          task("血妊娠检查", "条件适用", "血清hCG；限育龄女性及绝经≤2年的女性；是否检查由研究者按方案确认。"),
+          task("12导联心电图", "研究者决定"),
+          task("胸部正位X片", "研究者决定"),
+          task("脑电图（EEG）", "研究者决定"),
+          task("头部MRI", "研究者决定"),
+          task("脑磁图（MEG）", "研究者决定"),
+          task("18F-FDG-PET", "研究者决定")
+        ]),
+        group("持续记录", [diary])
+      ])
+    ]
+  },
+  {
+    id: "safety",
+    name: "给药与安全性观察",
+    visits: [
+      visit("d1", "D1 给药日", "GA002给药日", "D1生命体征在给药后4小时±30分钟、6小时±30分钟各检查1次；PK样本在给药结束后4小时采集。", [
+        group("治疗", [task("GA002立体定向注射给药")]),
+        group("安全性监测", [
+          task("生命体征", "常规", "给药后4小时±30分钟及给药后6小时±30分钟。")
+        ]),
+        group("样本采集", [
+          task("PK样本采集及载体基因组检测", "常规", "血样、尿样、唾液、鼻腔分泌物；给药结束后4小时。")
+        ]),
+        ongoing
+      ]),
+      visit("d2", "D2 安全性观察", "GA002给药后第2天", "尿常规照常；本次不做凝血功能。", [
+        group("检查", [physical, vitals, cbc, chemistry, urinalysis, ecg]),
+        group("影像检查", [mri]),
+        group("给药后评估", [
+          task("注射部位反应评估", "常规", "若发生≥2级反应，按方案要求拍照记录。"),
+          pk
+        ]),
+        ongoing
+      ]),
+      visit("d7", "D7 安全性观察", "GA002给药后第7天", "本次尿常规照常；不做凝血功能。", [
+        group("检查", [vitals, cbc, chemistry, urinalysis]),
+        group("量表评估", [task("mRS评分")]),
+        group("给药后评估", [
+          task("注射部位反应评估", "常规", "若发生≥2级反应，按方案要求拍照记录。"),
+          task("血液AAV抗体及特异性T细胞"),
+          pk
+        ]),
+        ongoing
+      ]),
+      visit("safety-d14", "D14 安全性观察", "安全性观察期内", "除PK采样外，其他访视项目由研究者根据临床常规及参与者具体情况决定。", [
+        group("方案安排", [pk]),
+        group("其他项目", [
+          task("其他临床检查", "研究者决定", "按临床常规和参与者具体情况评估。")
+        ]),
+        ongoing
+      ]),
+      visit("dn", "Dn 安全性观察期结束", "安全性观察期结束日", "安全性观察期为D1至Dn；方案描述为21–42天，具体结束日依研究者判断及方案执行。", [
+        group("检查", [physical, vitals, cbc, chemistry, urinalysis, coagulation, ecg]),
+        group("样本采集", [pk]),
+        ongoing
+      ])
+    ]
+  },
+  {
+    id: "titration",
+    name: "氯氮平滴定",
+    visits: [
+      visit("titration-d14", "滴定期 D14", "氯氮平起始后约2周", "是否递增剂量由研究者根据耐受性和疗效判断；本页面不提供剂量指示。", [
+        group("检查与采样", [
+          titrationLabs,
+          eeg,
+          clozapineLevel,
+          clozapineUse
+        ]),
+        ongoing
+      ]),
+      visit("titration-d28", "滴定期 D28", "氯氮平起始后约4周（如适用）", "如果氯氮平滴定已结束，则不需进行滴定期内后续访视。", [
+        group("检查与采样", [
+          bodyMeasures,
+          titrationLabs,
+          eegConditional,
+          clozapineLevel,
+          pk,
+          clozapineUse
+        ]),
+        ongoing
+      ]),
+      visit("titration-d42", "滴定期 D42", "氯氮平起始后约6周（如适用）", "如果氯氮平滴定已结束，则不需进行滴定期内后续访视。", [
+        group("检查与采样", [
+          titrationLabs,
+          eegConditional,
+          clozapineLevel,
+          clozapineUse
+        ]),
+        ongoing
+      ]),
+      visit("titration-end", "滴定期最后一天", "D56或滴定期实际最后一天", "滴定期可持续至D56；若更早结束，以实际最后一天访视安排为准。", [
+        group("检查", [
+          bodyMeasures,
+          physical,
+          vitals,
+          cbc,
+          chemistry,
+          urinalysis,
+          ecg,
+          eeg
+        ]),
+        cognitionScores,
+        group("血药浓度及样本", [
+          seizureDrugLevel,
+          clozapineLevel,
+          pk,
+          clozapineUse
+        ]),
+        ongoing
+      ])
+    ]
+  },
+  {
+    id: "efficacy",
+    name: "有效性观察",
+    visits: [
+      visit("w4", "W4", "有效性观察期第4周", "氯氮平血药浓度在给药前10分钟内采集。", [
+        group("检查", [bodyMeasures, physical, cbc, chemistry]),
+        group("影像及脑功能检查", [eegConditional, mri, task("脑磁图（MEG）")]),
+        cognitionScores,
+        group("血药浓度及样本", [seizureDrugLevel, clozapineLevel, pk, clozapineUse]),
+        ongoing
+      ]),
+      visit("w8", "W8", "有效性观察期第8周", "氯氮平血药浓度在给药前10分钟内采集。", [
+        group("检查", [bodyMeasures, physical, cbc, chemistry]),
+        group("影像及脑功能检查", [eegConditional, mri, task("脑磁图（MEG）")]),
+        cognitionScores,
+        group("血药浓度及样本", [seizureDrugLevel, clozapineLevel, pk, clozapineUse]),
+        ongoing
+      ]),
+      visit("w12", "W12", "有效性观察期第12周", "有效性观察期末访视；研究结束及后续安全性随访按方案执行。", [
+        group("检查", [
+          bodyMeasures,
+          physical,
+          vitals,
+          cbc,
+          chemistry,
+          urinalysis,
+          task("血妊娠检查", "条件适用", "血清hCG；限育龄女性及绝经≤2年的女性。"),
+          ecg,
+          task("胸部正位X片", "条件适用", "仅W12可选，由研究者评估。")
+        ]),
+        cognitionScores,
+        group("癫痫与功能评估", [
+          eegConditional,
+          mri,
+          task("脑磁图（MEG）"),
+          task("18F-FDG-PET"),
+          task("血液AAV抗体及特异性T细胞", "常规", "检测AAV9抗体滴度和特异性T细胞免疫反应。")
+        ]),
+        group("血药浓度及样本", [seizureDrugLevel, clozapineLevel, pk, clozapineUse]),
+        ongoing
+      ])
+    ]
+  },
+  {
+    id: "exit",
+    name: "提前终止/退出",
+    visits: [
+      visit("early-exit", "提前退出访视", "提前终止治疗或退出试验时", "退出访视程序与EOS访视相同；如可能，检查及样本采集时间尽量接近退出时间。", [
+        group("检查", [
+          bodyMeasures,
+          physical,
+          vitals,
+          cbc,
+          chemistry,
+          urinalysis,
+          coagulation,
+          task("血妊娠检查", "条件适用", "血清hCG；限育龄女性及绝经≤2年的女性。"),
+          ecg,
+          task("胸部正位X片", "条件适用"),
+          eegConditional,
+          task("头部MRI", "条件适用", "退出时根据参与者情况由研究者选择；基线期和有效性观察期MRI至少包含MPR序列。")
+        ]),
+        group("样本采集", [
+          task("PK样本采集及载体基因组检测", "条件适用", "如此前连续2次低于检测下限，后续无需继续采集。"),
+          task("血液AAV抗体及特异性T细胞")
+        ]),
+        ongoing
+      ])
+    ]
+  },
+  {
+    id: "safety-followup",
+    name: "结束后安全随访",
+    visits: [
+      ...Array.from({ length: 5 }, (_, index) => {
+        const year = index + 1;
+        return visit(
+          "year-" + year,
+          "第" + year + "年随访",
+          "自接受试验用药品起约第" + year + "年；最长随访至5年",
+          "长期随访持续至停用氯氮平，或（如适用）停用原有抗癫痫药物且研究者判断癫痫发作稳定，以较晚者为准；最长至试验用药后5年。每年随访进行PK样本采集；具体时间依研究者及生物样本操作手册安排。",
+          [
+            group("长期安全性与疗效随访", [
+              task("安全性信息及不良事件随访", "常规", "按长期安全性观察要求收集；持续事件按方案随访。"),
+              task("癫痫发作情况", "常规", "收集长期随访期间的癫痫发作情况。"),
+              task("PK样本采集及载体基因组检测", "常规", "每年随访采集血样、尿样、唾液、鼻腔分泌物，检测载体基因组水平。")
+            ])
+          ]
+        );
+      }).concat([
+        visit("safety-followup", "异常事件/实验室指标随访", "研究者认为有必要时", "方案要求持续随访不良事件和异常实验室指标，直至恢复至治疗前状态或不再具有临床意义；复查内容及频率由研究者按方案判断。", [
+          group("按需安全性随访", [
+            task("不良事件及后遗症随访", "按需随访", "持续至痊愈、状态稳定、得到合理解释或参与者失访/拒绝提供信息。"),
+            task("异常实验室指标复查", "按需随访", "如发生有临床意义异常，按方案重复检查至恢复至正常/基线、研究者认为无临床意义或参与者失访。")
+          ])
+        ])
+      ])
+    ]
+  }
+];
+
+</script>
+  <script>
+    const stageNav = document.getElementById("stageNav");
+    const visitNav = document.getElementById("visitNav");
+    const visitControls = document.getElementById("visitControls");
+    const content = document.getElementById("content");
+    const count = document.getElementById("count");
+    const search = document.getElementById("search");
+    const byVisitTab = document.getElementById("byVisitTab");
+    const overviewTab = document.getElementById("overviewTab");
+    const resetProgress = document.getElementById("resetProgress");
+    const storageKey = "ga002-visit-checklist-v2";
+    let selectedStageIndex = 0;
+    let selectedVisitIndex = 0;
+    let viewMode = "visit";
+    let storageAvailable = true;
+    let progress = { completed: {}, custom: {} };
+
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)
+          || !parsed.completed || typeof parsed.completed !== "object"
+          || !parsed.custom || typeof parsed.custom !== "object") {
+          throw new Error("Saved checklist data is invalid.");
+        }
+        progress = parsed;
+      }
+    } catch (error) {
+      storageAvailable = false;
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function kindClass(kind) {
+      if (kind === "条件适用") return "kind-conditional";
+      if (kind === "研究者决定") return "kind-researcher";
+      if (kind === "持续记录") return "kind-ongoing";
+      if (kind === "按需随访") return "kind-followup";
+      if (kind === "自定义") return "kind-custom";
+      return "";
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(progress));
+        storageAvailable = true;
+      } catch (error) {
+        storageAvailable = false;
+      }
+    }
+
+    function progressMessage(done, total) {
+      const storageNote = storageAvailable ? "本机保存" : "存储不可用，暂存于当前页面";
+      return "已完成 " + done + " / " + total + " 项 · " + storageNote;
+    }
+
+    function makeTaskRow(item, key, customId) {
+      const row = element("div", "task" + (progress.completed[key] ? " task-complete" : ""));
+      const layout = element("div", "task-row");
+      const checkbox = element("input", "task-check");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(progress.completed[key]);
+      checkbox.setAttribute("aria-label", "完成：" + item.name);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) progress.completed[key] = true;
+        else delete progress.completed[key];
+        row.classList.toggle("task-complete", checkbox.checked);
+        saveProgress();
+        renderVisitCount();
+      });
+
+      const details = element("div", "task-details");
+      const heading = element("div", "task-heading");
+      heading.append(element("div", "task-name", item.name), element("span", "task-kind " + kindClass(item.kind), item.kind));
+      details.append(heading);
+      if (item.note) details.append(element("div", "task-note", item.note));
+      layout.append(checkbox, details);
+
+      if (customId) {
+        const remove = element("button", "remove-custom", "删除");
+        remove.type = "button";
+        remove.addEventListener("click", () => {
+          if (!window.confirm("删除这条自定义检查？")) return;
+          const visit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
+          progress.custom[visit.id] = (progress.custom[visit.id] || []).filter((entry) => entry.id !== customId);
+          delete progress.completed[key];
+          saveProgress();
+          renderVisit();
+        });
+        layout.append(remove);
+      }
+      row.append(layout);
+      return row;
+    }
+
+    function renderVisitCount() {
+      const visit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
+      const entries = [];
+      visit.groups.forEach((group, groupIndex) => {
+        group.items.forEach((item, itemIndex) => entries.push({ key: visit.id + "|p|" + groupIndex + "|" + itemIndex }));
+      });
+      (progress.custom[visit.id] || []).forEach((item) => entries.push({ key: visit.id + "|c|" + item.id }));
+      const done = entries.filter((entry) => progress.completed[entry.key]).length;
+      count.textContent = progressMessage(done, entries.length);
+    }
+
+    function renderStages() {
+      stageNav.replaceChildren();
+      visitStages.forEach((stage, index) => {
+        const button = element("button", "choice" + (index === selectedStageIndex ? " active" : ""), stage.name);
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(index === selectedStageIndex));
+        button.addEventListener("click", () => {
+          selectedStageIndex = index;
+          selectedVisitIndex = 0;
+          search.value = "";
+          render();
+        });
+        stageNav.append(button);
+      });
+    }
+
+    function renderVisits() {
+      const stage = visitStages[selectedStageIndex];
+      visitNav.replaceChildren();
+      stage.visits.forEach((visit, index) => {
+        const button = element("button", "choice visit-choice" + (index === selectedVisitIndex ? " active" : ""), visit.name);
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(index === selectedVisitIndex));
+        button.addEventListener("click", () => {
+          selectedVisitIndex = index;
+          search.value = "";
+          render();
+        });
+        visitNav.append(button);
+      });
+    }
+
+    function parseDelimitedRows(text, delimiter) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      for (let index = 0; index < text.length; index++) {
+        const character = text[index];
+        if (quoted) {
+          if (character === '"' && text[index + 1] === '"') {
+            field += '"';
+            index++;
+          } else if (character === '"') {
+            quoted = false;
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field.length === 0) {
+          quoted = true;
+        } else if (character === delimiter) {
+          row.push(field);
+          field = "";
+        } else if (character === "\n" || character === "\r") {
+          if (character === "\r" && text[index + 1] === "\n") index++;
+          row.push(field);
+          if (row.some((cell) => cell.trim())) rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += character;
+        }
+      }
+      if (quoted) throw new Error("CSV/TSV 中有未闭合的引号。");
+      row.push(field);
+      if (row.some((cell) => cell.trim())) rows.push(row);
+      return rows;
+    }
+
+    function importedName(item) {
+      if (typeof item === "string") return item.trim();
+      if (!item || typeof item !== "object" || Array.isArray(item)) return "";
+      const fields = Object.keys(item).reduce((result, key) => {
+        result[key.trim().toLocaleLowerCase()] = item[key];
+        return result;
+      }, {});
+      const value = fields["检查项目名称"] ?? fields["项目名称"] ?? fields["检查项目"]
+        ?? fields["项目"] ?? fields["名称"] ?? fields.name ?? fields.item ?? fields.title ?? fields.check;
+      return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+    }
+
+    function importedNote(item) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return "";
+      const fields = Object.keys(item).reduce((result, key) => {
+        result[key.trim().toLocaleLowerCase()] = item[key];
+        return result;
+      }, {});
+      const value = fields["备注"] ?? fields["说明"] ?? fields.note ?? fields.description;
+      return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+    }
+
+    function parseImportFile(fileName, text) {
+      const extension = fileName.split(".").pop().toLocaleLowerCase();
+      let entries;
+      if (extension === "json") {
+        const parsed = JSON.parse(text.replace(/^\uFEFF/, ""));
+        const items = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.items) ? parsed.items : null;
+        if (!items) throw new Error("JSON 文件需为项目数组，或包含 items 数组。");
+        entries = items.map((item) => ({ name: importedName(item), note: importedNote(item) }));
+      } else if (["csv", "tsv", "txt"].includes(extension)) {
+        const delimiter = extension === "tsv" || (extension === "txt" && text.split(/\r?\n/, 1)[0].includes("\t"))
+          ? "\t"
+          : ",";
+        const rows = parseDelimitedRows(text.replace(/^\uFEFF/, ""), delimiter);
+        if (!rows.length) return [];
+        const headers = rows[0].map((cell) => cell.trim().toLocaleLowerCase());
+        const nameHeaders = ["检查项目名称", "项目名称", "检查项目", "项目", "名称", "name", "item", "title", "check"];
+        const noteHeaders = ["备注", "说明", "note", "description"];
+        const nameColumn = headers.findIndex((header) => nameHeaders.includes(header));
+        const noteColumn = headers.findIndex((header) => noteHeaders.includes(header));
+        const hasHeader = nameColumn >= 0;
+        const dataRows = hasHeader ? rows.slice(1) : rows;
+        entries = dataRows.map((cells) => ({
+          name: (cells[hasHeader ? nameColumn : 0] || "").trim(),
+          note: (cells[hasHeader ? noteColumn : 1] || "").trim()
+        }));
+      } else {
+        throw new Error("暂支持 CSV、TSV、TXT 或 JSON 文件；Excel 文件请先另存为 CSV。");
+      }
+      const namedEntries = entries.filter((entry) => entry.name);
+      if (namedEntries.length > 500) throw new Error("单次最多导入500项，请拆分文件。");
+      if (namedEntries.some((entry) => entry.name.length > 80 || entry.note.length > 240)) {
+        throw new Error("项目名称最多80字，备注最多240字，请修改文件后重试。");
+      }
+      return namedEntries;
+    }
+
+    function renderVisit() {
+      const visit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
+      const query = search.value.trim().toLocaleLowerCase();
+      const card = element("article", "visit-card");
+      const head = element("div", "visit-head");
+      const identity = element("div");
+      identity.append(element("div", "visit-name", visit.name), element("div", "visit-timing", visit.timing));
+      head.append(identity, element("span", "badge", visit.groups.length + " 个项目组"));
+      card.append(head);
+      if (visit.note) card.append(element("div", "visit-note", visit.note));
+      content.replaceChildren(card);
+
+      let total = 0;
+      let shown = 0;
+      visit.groups.forEach((group, groupIndex) => {
+        const visibleItems = group.items.map((item, itemIndex) => ({ item, itemIndex }))
+          .filter(({ item }) => {
+            total++;
+            return !query || (item.name + " " + item.kind + " " + item.note + " " + group.title).toLocaleLowerCase().includes(query);
+          });
+        if (!visibleItems.length) return;
+        const panel = element("article", "group-card");
+        panel.append(element("h2", "group-title", group.title));
+        visibleItems.forEach(({ item, itemIndex }) => {
+          shown++;
+          panel.append(makeTaskRow(item, visit.id + "|p|" + groupIndex + "|" + itemIndex));
+        });
+        content.append(panel);
+      });
+
+      const customItems = progress.custom[visit.id] || [];
+      const visibleCustom = customItems.filter((item) =>
+        !query || (item.name + " " + item.note + " 自定义").toLocaleLowerCase().includes(query)
+      );
+      total += customItems.length;
+      shown += visibleCustom.length;
+      if (visibleCustom.length) {
+        const panel = element("article", "group-card");
+        panel.append(element("h2", "group-title", "自定义检查（非方案规定项目）"));
+        visibleCustom.forEach((item) => {
+          panel.append(makeTaskRow(
+            { name: item.name, note: item.note, kind: "自定义" },
+            visit.id + "|c|" + item.id,
+            item.id
+          ));
+        });
+        content.append(panel);
+      }
+
+      if (!shown) content.append(element("div", "empty", "没有找到匹配的检查项目。"));
+      let done = 0;
+      visit.groups.forEach((group, groupIndex) => group.items.forEach((item, itemIndex) => {
+        if (progress.completed[visit.id + "|p|" + groupIndex + "|" + itemIndex]) done++;
+      }));
+      customItems.forEach((item) => {
+        if (progress.completed[visit.id + "|c|" + item.id]) done++;
+      });
+      count.textContent = progressMessage(done, total) + (query ? " · 当前筛选显示 " + shown + " 项" : "");
+
+      const form = element("form", "custom-form");
+      const nameInput = element("input");
+      nameInput.type = "text";
+      nameInput.name = "name";
+      nameInput.maxLength = 80;
+      nameInput.required = true;
+      nameInput.placeholder = "添加检查项目名称";
+      nameInput.setAttribute("aria-label", "自定义检查项目名称");
+      const noteInput = element("input");
+      noteInput.type = "text";
+      noteInput.name = "note";
+      noteInput.maxLength = 240;
+      noteInput.placeholder = "备注（可选）";
+      noteInput.setAttribute("aria-label", "自定义检查备注");
+      const addButton = element("button", "button", "添加到本访视");
+      addButton.type = "submit";
+      form.append(nameInput, noteInput, addButton);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) return;
+        const currentVisit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
+        const items = progress.custom[currentVisit.id] || [];
+        items.push({
+          id: "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+          name,
+          note: noteInput.value.trim()
+        });
+        progress.custom[currentVisit.id] = items;
+        saveProgress();
+        renderVisit();
+      });
+      content.append(form);
+
+      const importTools = element("div", "import-tools");
+      const fileInput = element("input");
+      fileInput.type = "file";
+      fileInput.accept = ".csv,.tsv,.txt,.json,text/csv,text/plain,application/json";
+      fileInput.hidden = true;
+      const importButton = element("button", "button", "从文件导入检查");
+      importButton.type = "button";
+      importButton.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        fileInput.value = "";
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          window.alert("文件超过2 MB，请拆分后再导入。");
+          return;
+        }
+        try {
+          const entries = parseImportFile(file.name, await file.text());
+          if (!entries.length) {
+            window.alert("文件中没有可导入的项目名称。");
+            return;
+          }
+          const currentVisit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
+          const items = progress.custom[currentVisit.id] || [];
+          entries.forEach((entry) => items.push({
+            id: "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+            name: entry.name,
+            note: entry.note
+          }));
+          progress.custom[currentVisit.id] = items;
+          saveProgress();
+          renderVisit();
+          window.alert("已导入 " + entries.length + " 项到“" + currentVisit.name + "”。" +
+            (storageAvailable ? "已保存到本机。" : "当前浏览器存储不可用，刷新页面后导入内容可能丢失。"));
+        } catch (error) {
+          window.alert("导入失败：" + (error && error.message ? error.message : "无法读取该文件。"));
+        }
+      });
+      importTools.append(importButton, element("div", "import-help",
+        "支持 CSV、TSV、TXT、JSON；按当前访视导入。CSV/TSV 可用“项目名称、备注”两列，Excel 请先另存为 CSV。"
+      ), fileInput);
+      content.append(importTools);
+    }
+
+    function renderOverview() {
+      const query = search.value.trim().toLocaleLowerCase();
+      const records = new Map();
+      visitStages.forEach((stage, stageIndex) => {
+        stage.visits.forEach((visit, visitIndex) => {
+          visit.groups.forEach((group, groupIndex) => {
+            group.items.forEach((item, itemIndex) => {
+              const record = records.get(item.name) || { name: item.name, kinds: new Set(), notes: new Set(), occurrences: [] };
+              record.kinds.add(item.kind);
+              if (item.note) record.notes.add(item.note);
+              record.occurrences.push({ stageIndex, visitIndex, stage: stage.name, visit: visit.name });
+              records.set(item.name, record);
+            });
+          });
+          (progress.custom[visit.id] || []).forEach((item) => {
+            const record = records.get(item.name) || { name: item.name, kinds: new Set(), notes: new Set(), occurrences: [] };
+            record.kinds.add("自定义");
+            if (item.note) record.notes.add(item.note);
+            record.occurrences.push({ stageIndex, visitIndex, stage: stage.name, visit: visit.name });
+            records.set(item.name, record);
+          });
+        });
+      });
+
+      const matching = [...records.values()].filter((record) => {
+        const searchable = [record.name, ...record.kinds, ...record.notes, ...record.occurrences.map((entry) => entry.stage + " " + entry.visit)].join(" ").toLocaleLowerCase();
+        return !query || searchable.includes(query);
+      });
+      content.replaceChildren();
+      matching.forEach((record) => {
+        const card = element("article", "overview-item");
+        const heading = element("div", "task-heading");
+        heading.append(element("div", "task-name", record.name));
+        record.kinds.forEach((kind) => heading.append(element("span", "task-kind " + kindClass(kind), kind)));
+        card.append(heading);
+        const occurrences = element("div", "occurrences");
+        record.occurrences.forEach((entry) => {
+          const button = element("button", "occurrence", entry.stage + " · " + entry.visit);
+          button.type = "button";
+          button.addEventListener("click", () => {
+            selectedStageIndex = entry.stageIndex;
+            selectedVisitIndex = entry.visitIndex;
+            viewMode = "visit";
+            search.value = "";
+            render();
+          });
+          occurrences.append(button);
+        });
+        card.append(occurrences);
+        if (record.notes.size) card.append(element("div", "task-note", [...record.notes].join(" ")));
+        content.append(card);
+      });
+      if (!matching.length) content.append(element("div", "empty", "没有找到匹配的检查项目。"));
+      count.textContent = query
+        ? ("显示 " + matching.length + " / " + records.size + " 项目")
+        : (records.size + " 个检查项目；点击访视标签查看并勾选");
+    }
+
+    function render() {
+      const isVisitView = viewMode === "visit";
+      visitControls.hidden = !isVisitView;
+      resetProgress.hidden = !isVisitView;
+      byVisitTab.classList.toggle("active", isVisitView);
+      overviewTab.classList.toggle("active", !isVisitView);
+      byVisitTab.setAttribute("aria-selected", String(isVisitView));
+      overviewTab.setAttribute("aria-selected", String(!isVisitView));
+      if (isVisitView) {
+        renderStages();
+        renderVisits();
+        renderVisit();
+      } else {
+        renderOverview();
+      }
+    }
+
+    search.addEventListener("input", () => viewMode === "visit" ? renderVisit() : renderOverview());
+    byVisitTab.addEventListener("click", () => { viewMode = "visit"; render(); });
+    overviewTab.addEventListener("click", () => { viewMode = "overview"; render(); });
+    resetProgress.addEventListener("click", () => {
+      const visit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
+      if (!window.confirm("清除当前访视所有已完成标记？自定义检查项目会保留。")) return;
+      Object.keys(progress.completed).forEach((key) => {
+        if (key.startsWith(visit.id + "|")) delete progress.completed[key];
+      });
+      saveProgress();
+      renderVisit();
+    });
+    document.getElementById("printButton").addEventListener("click", () => window.print());
+    render();
+  </script>
+</body>
+</html>
+
+
