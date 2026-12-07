@@ -22,40 +22,41 @@
     body { min-width: 320px; margin: 0; color: var(--ink); background: var(--canvas); }
     button, input { font: inherit; }
     button:focus-visible, input:focus-visible { outline: 3px solid #9bbda6; outline-offset: 2px; }
-    .page { width: min(1050px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 54px; }
-    .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
-    .brand { display: flex; align-items: center; gap: 11px; color: #466555; font-size: 13px; font-weight: 800; letter-spacing: .03em; }
-    .brand-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px; background: #e4efe5; font-size: 20px; }
+    .page { width: min(960px, calc(100% - 28px)); margin: 0 auto; padding: 16px 0 32px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .brand { display: flex; align-items: center; gap: 8px; color: #466555; font-size: 12px; font-weight: 800; letter-spacing: .03em; }
+    .brand-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; background: #e4efe5; font-size: 16px; }
     .actions { display: flex; gap: 8px; }
     .button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; color: #40574a; background: #fff; cursor: pointer; }
     .button:hover { background: #f7faf6; }
-    .hero { margin-bottom: 20px; }
+    .hero { margin-bottom: 8px; }
     .eyebrow { color: #5b806e; font-size: 12px; font-weight: 800; letter-spacing: .1em; }
-    h1 { margin: 8px 0 5px; font-size: clamp(29px, 5vw, 40px); letter-spacing: -.045em; }
+    h1 { margin: 3px 0 7px; font-size: clamp(23px, 4vw, 30px); letter-spacing: -.035em; }
     .subtitle { color: var(--muted); font-size: 14px; }
-    .notice { display: flex; gap: 12px; margin: 20px 0; padding: 15px 17px; border: 1px solid #eadbb4; border-radius: 16px; background: #fffaf0; color: #725d36; font-size: 12px; line-height: 1.7; }
-    .notice-icon { display: grid; width: 22px; height: 22px; flex: 0 0 22px; place-items: center; border-radius: 50%; color: #fff; background: #b8893f; font-weight: 800; }
-    .view-tabs { display: flex; gap: 8px; margin: 22px 0 7px; }
-    .view-tab { min-height: 39px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; color: #53645b; background: #fff; cursor: pointer; }
+    .notice { margin: 7px 0 10px; border: 1px solid #efe4c9; border-radius: 11px; background: #fffdf8; color: #725d36; font-size: 11px; line-height: 1.6; }
+    .notice summary { padding: 7px 10px; cursor: pointer; font-weight: 700; }
+    .notice-copy { padding: 0 10px 8px; }
+    .view-tabs { display: flex; gap: 6px; margin: 10px 0 5px; }
+    .view-tab { min-height: 35px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: #53645b; background: #fff; cursor: pointer; }
     .view-tab.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
-    .app-tabs { display: flex; gap: 8px; margin: 20px 0 12px; }
-    .app-tab { min-height: 42px; padding: 0 18px; border: 1px solid var(--line); border-radius: 13px; color: #53645b; background: #fff; cursor: pointer; }
+    .app-tabs { display: flex; gap: 6px; margin: 8px 0 9px; }
+    .app-tab { min-height: 37px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; color: #53645b; background: #fff; cursor: pointer; }
     .app-tab.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
-    .patient-card { margin: 10px 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+    .patient-card { margin: 7px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .patient-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .patient-code { font-size: 16px; font-weight: 750; }
     .patient-meta { margin-top: 6px; color: var(--muted); font-size: 12px; }
     .patient-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-    .patient-form { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0; padding: 14px; border: 1px dashed #cfdccf; border-radius: 15px; background: #fbfdf9; }
-    .patient-form input { flex: 1 1 220px; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .patient-form { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; padding: 0; }
+    .patient-form input { flex: 1 1 220px; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; }
     .patient-warning { margin: 10px 0; padding: 12px 14px; border: 1px solid #eadbb4; border-radius: 13px; background: #fffaf0; color: #725d36; font-size: 12px; line-height: 1.7; }
     .patient-visit-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 13px; padding-top: 12px; border-top: 1px solid #edf0ea; color: var(--muted); font-size: 12px; }
     .patient-visit-date input { min-height: 36px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; }
     .patient-label { margin-right: auto; padding: 6px 10px; border-radius: 16px; color: #286044; background: #e8f3eb; font-size: 12px; font-weight: 700; }
-    .section-label { margin: 18px 0 10px; color: #66776e; font-size: 12px; font-weight: 800; }
+    .section-label { margin: 10px 0 6px; color: #66776e; font-size: 11px; font-weight: 800; }
     .scroller { overflow-x: auto; scrollbar-width: thin; }
-    .button-row { display: flex; width: max-content; min-width: 100%; gap: 8px; padding: 1px 1px 8px; }
-    .choice { min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; color: #53645b; background: #fff; white-space: nowrap; cursor: pointer; }
+    .button-row { display: flex; width: max-content; min-width: 100%; gap: 6px; padding: 1px 1px 5px; }
+    .choice { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: #53645b; background: #fff; white-space: nowrap; cursor: pointer; }
     .choice.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
     .visit-choice.active { border-color: #d3e6d9; color: #286044; background: #e8f3eb; }
     .visit-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 12px; }
@@ -63,23 +64,23 @@
     .new-visit-form[hidden] { display: none; }
     .new-visit-form input { min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; }
     .new-visit-form button { min-height: 40px; }
-    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0 14px; }
-    .search { width: min(360px, 100%); height: 42px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0 10px; }
+    .search { width: min(320px, 100%); height: 37px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; }
     .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
-    .visit-card, .group-card { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
-    .visit-card { margin-bottom: 14px; padding: 20px; }
+    .visit-card, .group-card { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+    .visit-card { margin-bottom: 9px; padding: 14px; }
     .visit-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .visit-name { font-size: 23px; font-weight: 800; }
-    .visit-timing { margin-top: 7px; color: var(--green); font-size: 13px; font-weight: 700; }
-    .visit-note { margin-top: 13px; padding-top: 12px; border-top: 1px solid #edf0ea; color: #68766d; font-size: 13px; line-height: 1.7; }
-    .badge { flex: 0 0 auto; padding: 6px 10px; border-radius: 16px; color: #688271; background: #eff5ef; font-size: 11px; }
-    .group-card { margin-top: 13px; padding: 17px 19px 5px; }
-    .overview-item { margin-top: 11px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+    .visit-name { font-size: 19px; font-weight: 800; }
+    .visit-timing { margin-top: 4px; color: var(--green); font-size: 12px; font-weight: 700; }
+    .visit-note { margin-top: 8px; padding-top: 8px; border-top: 1px solid #edf0ea; color: #68766d; font-size: 12px; line-height: 1.6; }
+    .badge { flex: 0 0 auto; padding: 4px 8px; border-radius: 14px; color: #688271; background: #eff5ef; font-size: 10px; }
+    .group-card { margin-top: 8px; padding: 12px 14px 4px; }
+    .overview-item { margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .occurrences { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
     .occurrence { min-height: 30px; padding: 0 10px; border: 1px solid #e3ebe3; border-radius: 10px; color: #426650; background: #f7faf6; font-size: 11px; cursor: pointer; }
     .occurrence:hover { border-color: #9cbea5; background: #edf5ee; }
     .group-title { margin-bottom: 8px; color: #4a6656; font-size: 14px; font-weight: 800; }
-    .task { padding: 13px 0; border-top: 1px solid #f0f2ed; }
+    .task { padding: 9px 0; border-top: 1px solid #f0f2ed; }
     .task-row { display: flex; align-items: flex-start; gap: 12px; }
     .task-check { width: 18px; height: 18px; flex: 0 0 18px; margin: 1px 0 0; accent-color: var(--green); cursor: pointer; }
     .task-details { min-width: 0; flex: 1; }
@@ -106,10 +107,11 @@
     .kind-custom { color: #67529a; background: #f0ecfa; }
     .task-note { margin-top: 6px; color: #79857e; font-size: 12px; line-height: 1.7; }
     .empty { padding: 26px; border: 1px dashed #dce5dc; border-radius: 16px; color: var(--muted); background: #fff; text-align: center; }
-    .footer { margin-top: 25px; color: #87928b; font-size: 11px; line-height: 1.8; }
+    .footer { margin-top: 16px; color: #87928b; font-size: 10px; line-height: 1.7; }
+    .footer summary { cursor: pointer; }
     .footer-warning { margin-top: 7px; color: #9a7441; }
     @media (max-width: 560px) {
-      .page { width: calc(100% - 24px); padding-top: 17px; }
+      .page { width: calc(100% - 20px); padding-top: 10px; }
       .topline { align-items: flex-start; }
       .toolbar { justify-content: flex-start; }
       .custom-form { grid-template-columns: 1fr; }
@@ -119,8 +121,9 @@
       .import-tools .button { width: 100%; }
       .brand-caption { display: none; }
       .button { min-height: 37px; padding: 0 10px; font-size: 12px; }
-      .visit-card { padding: 16px; }
-      .visit-name { font-size: 20px; }
+      .visit-card { padding: 12px; }
+      .visit-name { font-size: 18px; }
+      .patient-meta { font-size: 11px; }
     }
     @media print {
       :root { color-scheme: light; }
@@ -137,22 +140,20 @@
 <body>
   <main class="page">
     <header class="topline">
-      <div class="brand"><div class="brand-icon" aria-hidden="true">✚</div><div><div>GA002 · I/II期临床试验</div><div class="brand-caption">访视检查清单</div></div></div>
+      <div class="brand"><div class="brand-icon" aria-hidden="true">✚</div><div>GA002 · I/II期临床试验</div></div>
       <div class="actions">
         <button class="button" id="printButton" type="button">打印 / 导出 PDF</button>
       </div>
     </header>
 
     <section class="hero">
-      <div class="eyebrow">STUDY VISIT CHECKLIST</div>
       <h1>访视检查清单</h1>
-      <div class="subtitle">管理患者、安排各自访视日期，并查看对应检查清单</div>
     </section>
 
-    <aside class="notice">
-      <div class="notice-icon" aria-hidden="true">!</div>
-      <div><strong>研究团队工作提示</strong><br>根据提供的方案及附录整理，仅供访视提示，不替代现行批准方案、研究者判断或原始记录。请只使用去标识化的研究编号，不要录入姓名、身份证号、电话等个人身份信息。患者列表、每人访视日期及完成状态只保存在当前浏览器本机，不作为源数据或医疗记录。</div>
-    </aside>
+    <details class="notice">
+      <summary>使用须知</summary>
+      <div class="notice-copy">仅供访视提示，不替代现行批准方案、研究者判断或原始记录。请只用去标识化研究编号，勿填姓名、身份证号或电话。患者资料及每人访视日期、完成状态只保存在当前浏览器，不作为源数据或医疗记录。</div>
+    </details>
 
     <nav class="app-tabs" role="tablist" aria-label="应用页面">
       <button class="app-tab active" id="myPatientsTab" type="button" role="tab" aria-selected="true">我的患者</button>
@@ -192,10 +193,12 @@
     <section id="content" aria-live="polite"></section>
 
     <footer class="footer">
-      <div>来源：方案 SoA（第23–27页）、研究程序（第53–56页）、安全性/疗效评估及附录1（第57–60、80页）</div>
-      <div>已纳入长期安全随访持续时间及年度PK采样要求（方案第13、21页）。</div>
-      <div>SoA页眉标识 GA002-202509；文档其他页亦出现 GA002-202502。页眉版本 V1.0 · 2026-10-16。</div>
-      <div class="footer-warning">方案标识存在不一致，正式使用前须确认现行批准版本；方案或研究中心操作手册更新后请同步更新清单。</div>
+      <details>
+        <summary>方案来源与版本说明</summary>
+        <div>来源：方案 SoA（第23–27页）、研究程序（第53–56页）、安全性/疗效评估及附录1（第57–60、80页）；长期随访要求见第13、21页。</div>
+        <div>SoA页眉标识 GA002-202509；文档其他页亦出现 GA002-202502。页眉版本 V1.0 · 2026-10-16。</div>
+        <div class="footer-warning">方案编号存在不一致，正式使用前请确认现行批准版本。</div>
+      </details>
     </footer>
   </main>
 
@@ -954,11 +957,6 @@ const visitStages = [
 
     function renderPatients() {
       content.replaceChildren();
-      const heading = element("article", "visit-card");
-      heading.append(element("div", "visit-name", "我的患者"));
-      heading.append(element("div", "visit-note", "请使用去标识化的研究编号，不要填写姓名、身份证号、电话等个人身份信息。患者资料及每人独立的访视日期、完成状态仅保存在当前浏览器。"));
-      content.append(heading);
-
       const form = element("form", "patient-form");
       const codeInput = element("input");
       codeInput.name = "code";
