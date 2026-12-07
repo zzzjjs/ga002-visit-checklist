@@ -18,6 +18,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body { min-width: 320px; margin: 0; color: var(--ink); background: var(--canvas); }
     button, input { font: inherit; }
     button:focus-visible, input:focus-visible { outline: 3px solid #9bbda6; outline-offset: 2px; }
@@ -37,6 +38,20 @@
     .view-tabs { display: flex; gap: 8px; margin: 22px 0 7px; }
     .view-tab { min-height: 39px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; color: #53645b; background: #fff; cursor: pointer; }
     .view-tab.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
+    .app-tabs { display: flex; gap: 8px; margin: 20px 0 12px; }
+    .app-tab { min-height: 42px; padding: 0 18px; border: 1px solid var(--line); border-radius: 13px; color: #53645b; background: #fff; cursor: pointer; }
+    .app-tab.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
+    .patient-card { margin: 10px 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+    .patient-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .patient-code { font-size: 16px; font-weight: 750; }
+    .patient-meta { margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .patient-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .patient-form { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0; padding: 14px; border: 1px dashed #cfdccf; border-radius: 15px; background: #fbfdf9; }
+    .patient-form input { flex: 1 1 220px; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .patient-warning { margin: 10px 0; padding: 12px 14px; border: 1px solid #eadbb4; border-radius: 13px; background: #fffaf0; color: #725d36; font-size: 12px; line-height: 1.7; }
+    .patient-visit-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 13px; padding-top: 12px; border-top: 1px solid #edf0ea; color: var(--muted); font-size: 12px; }
+    .patient-visit-date input { min-height: 36px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; }
+    .patient-label { margin-right: auto; padding: 6px 10px; border-radius: 16px; color: #286044; background: #e8f3eb; font-size: 12px; font-weight: 700; }
     .section-label { margin: 18px 0 10px; color: #66776e; font-size: 12px; font-weight: 800; }
     .scroller { overflow-x: auto; scrollbar-width: thin; }
     .button-row { display: flex; width: max-content; min-width: 100%; gap: 8px; padding: 1px 1px 8px; }
@@ -98,6 +113,7 @@
       .topline { align-items: flex-start; }
       .toolbar { justify-content: flex-start; }
       .custom-form { grid-template-columns: 1fr; }
+      .patient-form { display: grid; grid-template-columns: 1fr; }
       .new-visit-form { grid-template-columns: 1fr; }
       .edit-form { grid-template-columns: 1fr; margin-left: 0; }
       .import-tools .button { width: 100%; }
@@ -111,6 +127,7 @@
       body { background: #fff; }
       .page { width: 100%; padding: 0; }
       .actions, .section-label, .scroller, .toolbar, .view-tabs, .occurrences, .visit-tools, .new-visit-form, .custom-form, .import-tools, .task-actions, .edit-form { display: none !important; }
+      .app-tabs, .patient-form, .patient-actions, .patient-warning { display: none !important; }
       .notice, .visit-card, .group-card { box-shadow: none; break-inside: avoid; }
       .group-card { margin-top: 8px; }
       .task, .task-note { break-inside: avoid; }
@@ -129,15 +146,20 @@
     <section class="hero">
       <div class="eyebrow">STUDY VISIT CHECKLIST</div>
       <h1>访视检查清单</h1>
-      <div class="subtitle">选择阶段和访视查看检查；每项可勾选、修改名称和备注，也可添加项目</div>
+      <div class="subtitle">管理患者、安排各自访视日期，并查看对应检查清单</div>
     </section>
 
     <aside class="notice">
       <div class="notice-icon" aria-hidden="true">!</div>
-      <div><strong>研究团队工作提示</strong><br>根据提供的方案及附录整理，仅供访视提示，不替代现行批准方案、研究者判断或原始记录。按访视页面可点击勾选，进度只保存在当前浏览器本机；不录入患者身份信息，不作为源数据或医疗记录。</div>
+      <div><strong>研究团队工作提示</strong><br>根据提供的方案及附录整理，仅供访视提示，不替代现行批准方案、研究者判断或原始记录。请只使用去标识化的研究编号，不要录入姓名、身份证号、电话等个人身份信息。患者列表、每人访视日期及完成状态只保存在当前浏览器本机，不作为源数据或医疗记录。</div>
     </aside>
 
-    <div class="view-tabs" role="tablist" aria-label="检查查看方式">
+    <nav class="app-tabs" role="tablist" aria-label="应用页面">
+      <button class="app-tab active" id="myPatientsTab" type="button" role="tab" aria-selected="true">我的患者</button>
+      <button class="app-tab" id="checklistTab" type="button" role="tab" aria-selected="false">检查清单</button>
+    </nav>
+
+    <div class="view-tabs" id="checklistViewTabs" role="tablist" aria-label="检查查看方式">
       <button class="view-tab active" id="byVisitTab" type="button" role="tab" aria-selected="true">按阶段/访视</button>
       <button class="view-tab" id="overviewTab" type="button" role="tab" aria-selected="false">全部检查总览</button>
     </div>
@@ -145,6 +167,8 @@
     <div class="toolbar">
       <input class="search" id="search" type="search" placeholder="搜索当前访视或全部检查项目" aria-label="搜索检查项目">
       <div class="count" id="count" aria-live="polite"></div>
+      <div class="patient-label" id="activePatientLabel" hidden></div>
+      <button class="button" id="changePatientButton" type="button">切换患者</button>
       <button class="button" id="resetProgress" type="button">清除本访视勾选</button>
     </div>
 
@@ -500,14 +524,24 @@ const visitStages = [
     const byVisitTab = document.getElementById("byVisitTab");
     const overviewTab = document.getElementById("overviewTab");
     const resetProgress = document.getElementById("resetProgress");
+    const myPatientsTab = document.getElementById("myPatientsTab");
+    const checklistTab = document.getElementById("checklistTab");
+    const checklistViewTabs = document.getElementById("checklistViewTabs");
+    const toolbar = document.querySelector(".toolbar");
+    const activePatientLabel = document.getElementById("activePatientLabel");
+    const changePatientButton = document.getElementById("changePatientButton");
     const addVisitToggle = document.getElementById("addVisitToggle");
     const newVisitForm = document.getElementById("newVisitForm");
     const storageKey = "ga002-visit-checklist-v2";
+    const patientStorageKey = "ga002-patient-manager-v1";
     let selectedStageIndex = 0;
     let selectedVisitIndex = 0;
     let viewMode = "visit";
+    let pageMode = "patients";
     let storageAvailable = true;
     let progress = { completed: {}, custom: {}, overrides: {}, customVisits: {} };
+    let legacyCompleted = {};
+    let patientDb = { patients: [], activePatientId: null, states: {}, legacyCompleted: {} };
 
     try {
       const saved = localStorage.getItem(storageKey);
@@ -519,6 +553,8 @@ const visitStages = [
           throw new Error("Saved checklist data is invalid.");
         }
         progress = parsed;
+        legacyCompleted = progress.completed;
+        progress.completed = {};
         if (!progress.overrides || typeof progress.overrides !== "object" || Array.isArray(progress.overrides)) {
           progress.overrides = {};
         }
@@ -528,6 +564,32 @@ const visitStages = [
       }
     } catch (error) {
       storageAvailable = false;
+    }
+
+    try {
+      const savedPatients = localStorage.getItem(patientStorageKey);
+      if (savedPatients) {
+        const parsed = JSON.parse(savedPatients);
+        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.patients)
+          || !parsed.states || typeof parsed.states !== "object") {
+          throw new Error("Saved patient data is invalid.");
+        }
+        patientDb = {
+          patients: parsed.patients.filter((patient) =>
+            patient && typeof patient.id === "string" && typeof patient.code === "string"
+          ),
+          activePatientId: typeof parsed.activePatientId === "string" ? parsed.activePatientId : null,
+          states: parsed.states,
+          legacyCompleted: parsed.legacyCompleted && typeof parsed.legacyCompleted === "object"
+            ? parsed.legacyCompleted
+            : {}
+        };
+      } else if (Object.keys(legacyCompleted).length) {
+        patientDb.legacyCompleted = legacyCompleted;
+      }
+    } catch (error) {
+      storageAvailable = false;
+      patientDb = { patients: [], activePatientId: null, states: {}, legacyCompleted: legacyCompleted };
     }
 
     visitStages.forEach((stage) => {
@@ -564,11 +626,42 @@ const visitStages = [
 
     function saveProgress() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(progress));
+        if (pageMode === "checklist" && patientDb.activePatientId && patientDb.states[patientDb.activePatientId]) {
+          patientDb.states[patientDb.activePatientId].completed = progress.completed;
+        }
+        localStorage.setItem(storageKey, JSON.stringify({ ...progress, completed: {} }));
+        localStorage.setItem(patientStorageKey, JSON.stringify(patientDb));
         storageAvailable = true;
       } catch (error) {
         storageAvailable = false;
       }
+    }
+
+    function activePatient() {
+      return patientDb.patients.find((patient) => patient.id === patientDb.activePatientId) || null;
+    }
+
+    function activePatientState() {
+      const patient = activePatient();
+      if (!patient) return null;
+      if (!patientDb.states[patient.id] || typeof patientDb.states[patient.id] !== "object") {
+        patientDb.states[patient.id] = { completed: {}, visitDates: {} };
+      }
+      const state = patientDb.states[patient.id];
+      if (!state.completed || typeof state.completed !== "object") state.completed = {};
+      if (!state.visitDates || typeof state.visitDates !== "object") state.visitDates = {};
+      return state;
+    }
+
+    function activatePatient(patientId) {
+      const patient = patientDb.patients.find((entry) => entry.id === patientId);
+      if (!patient) return;
+      patientDb.activePatientId = patient.id;
+      const state = activePatientState();
+      progress.completed = state.completed;
+      pageMode = "checklist";
+      saveProgress();
+      render();
     }
 
     function progressMessage(done, total) {
@@ -841,6 +934,147 @@ const visitStages = [
       return namedEntries;
     }
 
+    function patientTaskTotals(state) {
+      let total = 0;
+      let done = 0;
+      let scheduled = 0;
+      visitStages.forEach((stage) => stage.visits.forEach((visit) => {
+        if (state.visitDates[visit.id]) scheduled++;
+        visit.groups.forEach((group, groupIndex) => group.items.forEach((item, itemIndex) => {
+          total++;
+          if (state.completed[visit.id + "|p|" + groupIndex + "|" + itemIndex]) done++;
+        }));
+        (progress.custom[visit.id] || []).forEach((item) => {
+          total++;
+          if (state.completed[visit.id + "|c|" + item.id]) done++;
+        });
+      }));
+      return { total, done, scheduled };
+    }
+
+    function renderPatients() {
+      content.replaceChildren();
+      const heading = element("article", "visit-card");
+      heading.append(element("div", "visit-name", "我的患者"));
+      heading.append(element("div", "visit-note", "请使用去标识化的研究编号，不要填写姓名、身份证号、电话等个人身份信息。患者资料及每人独立的访视日期、完成状态仅保存在当前浏览器。"));
+      content.append(heading);
+
+      const form = element("form", "patient-form");
+      const codeInput = element("input");
+      codeInput.name = "code";
+      codeInput.type = "text";
+      codeInput.maxLength = 80;
+      codeInput.required = true;
+      codeInput.placeholder = "患者研究编号（勿填姓名或身份证号）";
+      codeInput.setAttribute("aria-label", "患者研究编号");
+      const addButton = element("button", "button", "添加患者");
+      addButton.type = "submit";
+      form.append(codeInput, addButton);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const code = codeInput.value.trim();
+        if (!code) return;
+        if (patientDb.patients.some((patient) => patient.code.toLocaleLowerCase() === code.toLocaleLowerCase())) {
+          window.alert("该研究编号已存在，请检查后再添加。");
+          codeInput.focus();
+          return;
+        }
+        const patient = {
+          id: "patient-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+          code
+        };
+        patientDb.patients.push(patient);
+        patientDb.states[patient.id] = { completed: {}, visitDates: {} };
+        saveProgress();
+        renderPatients();
+      });
+      content.append(form);
+
+      const oldItems = Object.keys(patientDb.legacyCompleted || {}).filter((key) => patientDb.legacyCompleted[key]);
+      if (oldItems.length) {
+        content.append(element("div", "patient-warning",
+          "检测到 " + oldItems.length + " 项旧版勾选记录尚未关联到患者。为避免混用患者记录，不会自动分配；确认归属后，可在对应患者卡片中手动导入。"
+        ));
+      }
+
+      if (!patientDb.patients.length) {
+        content.append(element("div", "empty", "尚未添加患者。添加研究编号后，即可为该患者安排访视日期并记录检查进度。"));
+        return;
+      }
+
+      patientDb.patients.forEach((patient) => {
+        const state = patientDb.states[patient.id] || { completed: {}, visitDates: {} };
+        const safeState = {
+          completed: state.completed && typeof state.completed === "object" ? state.completed : {},
+          visitDates: state.visitDates && typeof state.visitDates === "object" ? state.visitDates : {}
+        };
+        const totals = patientTaskTotals(safeState);
+        const card = element("article", "patient-card");
+        const row = element("div", "patient-row");
+        const info = element("div");
+        info.append(element("div", "patient-code", patient.code));
+        info.append(element("div", "patient-meta",
+          "已完成 " + totals.done + " / " + totals.total + " 项 · 已安排 " + totals.scheduled + " 个访视日期"
+        ));
+        const actions = element("div", "patient-actions");
+        const openButton = element("button", "button", "打开检查清单");
+        openButton.type = "button";
+        openButton.addEventListener("click", () => activatePatient(patient.id));
+        const renameButton = element("button", "task-action", "修改编号");
+        renameButton.type = "button";
+        renameButton.addEventListener("click", () => {
+          const nextCode = window.prompt("修改患者研究编号（不要输入个人身份信息）", patient.code);
+          if (nextCode === null) return;
+          const trimmed = nextCode.trim();
+          if (!trimmed) {
+            window.alert("研究编号不能为空。");
+            return;
+          }
+          if (patientDb.patients.some((entry) => entry.id !== patient.id
+            && entry.code.toLocaleLowerCase() === trimmed.toLocaleLowerCase())) {
+            window.alert("该研究编号已存在，请检查后再修改。");
+            return;
+          }
+          patient.code = trimmed;
+          saveProgress();
+          renderPatients();
+        });
+        actions.append(openButton, renameButton);
+        if (oldItems.length) {
+          const importLegacy = element("button", "task-action", "导入旧版勾选");
+          importLegacy.type = "button";
+          importLegacy.addEventListener("click", () => {
+            if (!window.confirm("仅当这些旧版勾选确实属于“" + patient.code + "”时才导入。是否继续？")) return;
+            const patientState = patientDb.states[patient.id] || { completed: {}, visitDates: {} };
+            patientState.completed = { ...patientState.completed, ...patientDb.legacyCompleted };
+            patientDb.states[patient.id] = patientState;
+            patientDb.legacyCompleted = {};
+            saveProgress();
+            renderPatients();
+          });
+          actions.append(importLegacy);
+        }
+        const deleteButton = element("button", "remove-custom", "删除患者");
+        deleteButton.type = "button";
+        deleteButton.addEventListener("click", () => {
+          if (!window.confirm("删除患者“" + patient.code + "”及其访视日期、完成状态？此操作无法撤销。")) return;
+          patientDb.patients = patientDb.patients.filter((entry) => entry.id !== patient.id);
+          delete patientDb.states[patient.id];
+          if (patientDb.activePatientId === patient.id) {
+            patientDb.activePatientId = null;
+            progress.completed = {};
+            pageMode = "patients";
+          }
+          saveProgress();
+          render();
+        });
+        actions.append(deleteButton);
+        row.append(info, actions);
+        card.append(row);
+        content.append(card);
+      });
+    }
+
     function renderVisit() {
       const visit = visitStages[selectedStageIndex].visits[selectedVisitIndex];
       const query = search.value.trim().toLocaleLowerCase();
@@ -873,6 +1107,24 @@ const visitStages = [
       }
       card.append(head);
       if (visit.note) card.append(element("div", "visit-note", visit.note));
+      const patient = activePatient();
+      const patientState = activePatientState();
+      if (patient && patientState) {
+        const dateRow = element("label", "patient-visit-date");
+        dateRow.append(element("span", "", "患者 " + patient.code + " · 本次计划检查日期"));
+        const dateInput = element("input");
+        dateInput.type = "date";
+        dateInput.value = patientState.visitDates[visit.id] || "";
+        dateInput.setAttribute("aria-label", patient.code + " " + visit.name + "计划日期");
+        dateInput.addEventListener("change", () => {
+          if (dateInput.value) patientState.visitDates[visit.id] = dateInput.value;
+          else delete patientState.visitDates[visit.id];
+          saveProgress();
+          renderVisitCount();
+        });
+        dateRow.append(dateInput);
+        card.append(dateRow);
+      }
       content.replaceChildren(card);
 
       let total = 0;
@@ -1071,9 +1323,29 @@ const visitStages = [
     }
 
     function render() {
+      const isPatientPage = pageMode === "patients";
       const isVisitView = viewMode === "visit";
-      visitControls.hidden = !isVisitView;
-      resetProgress.hidden = !isVisitView;
+      myPatientsTab.classList.toggle("active", isPatientPage);
+      checklistTab.classList.toggle("active", !isPatientPage);
+      myPatientsTab.setAttribute("aria-selected", String(isPatientPage));
+      checklistTab.setAttribute("aria-selected", String(!isPatientPage));
+      checklistViewTabs.hidden = isPatientPage;
+      toolbar.hidden = isPatientPage;
+      visitControls.hidden = isPatientPage || !isVisitView;
+      resetProgress.hidden = isPatientPage || !isVisitView;
+      changePatientButton.hidden = isPatientPage;
+      activePatientLabel.hidden = isPatientPage || !activePatient();
+      activePatientLabel.textContent = activePatient() ? "当前患者：" + activePatient().code : "";
+      if (isPatientPage) {
+        count.textContent = "";
+        renderPatients();
+        return;
+      }
+      if (!activePatient()) {
+        pageMode = "patients";
+        render();
+        return;
+      }
       byVisitTab.classList.toggle("active", isVisitView);
       overviewTab.classList.toggle("active", !isVisitView);
       byVisitTab.setAttribute("aria-selected", String(isVisitView));
@@ -1088,6 +1360,30 @@ const visitStages = [
     }
 
     search.addEventListener("input", () => viewMode === "visit" ? renderVisit() : renderOverview());
+    myPatientsTab.addEventListener("click", () => {
+      saveProgress();
+      progress.completed = {};
+      pageMode = "patients";
+      newVisitForm.hidden = true;
+      render();
+    });
+    checklistTab.addEventListener("click", () => {
+      if (!activePatient()) {
+        pageMode = "patients";
+        render();
+        window.alert("请先在“我的患者”中添加或选择患者。");
+        return;
+      }
+      progress.completed = activePatientState().completed;
+      pageMode = "checklist";
+      render();
+    });
+    changePatientButton.addEventListener("click", () => {
+      saveProgress();
+      progress.completed = {};
+      pageMode = "patients";
+      render();
+    });
     addVisitToggle.addEventListener("click", () => {
       newVisitForm.hidden = !newVisitForm.hidden;
       if (!newVisitForm.hidden) newVisitForm.elements.namedItem("name").focus();
